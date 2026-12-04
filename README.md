@@ -41,11 +41,11 @@ Yeni paket eklemeden önce ekibe sorun. `requirements.txt` değişirse
 
 | Ad Soyad | GitHub | Görev |
 |---|---|---|
-| | | 1. Kullanıcı ve Güvenlik |
-| | | 2. Not İşlemleri |
-| | | 3. Etiket ve Arama |
-| | | 4. Altyapı, Arşiv ve Çöp Kutusu |
-| | | 5. Liste Notları, Hatırlatıcı, Sabitleme, Renk |
+| | [@sinemelifzeytinoglu](https://github.com/sinemelifzeytinoglu) | 1. Kullanıcı ve Güvenlik |
+| | [@azzraatis-beep](https://github.com/azzraatis-beep) | 2. Not İşlemleri |
+| | [@sinemkaplann](https://github.com/sinemkaplann) | 3. Etiket ve Arama |
+| | [@buraksipahi058-svg](https://github.com/buraksipahi058-svg) | 4. Altyapı, Arşiv ve Çöp Kutusu |
+| | [@haticekubrakilic339-star](https://github.com/haticekubrakilic339-star) | 5. Liste Notları, Hatırlatıcı, Sabitleme, Renk |
 
 ## Kurulum
 
@@ -477,6 +477,61 @@ AGENTS.md            Ekip ve yapay zeka araçları için kurallar
 - [GitHub Kullanım Rehberi](docs/githubkullanım.md): branch, commit, PR, inceleme, birleştirme adım adım
 - [AGENTS.md](AGENTS.md): kurallar, ortak dosyalar, dosya sahipliği ve kod örnekleri
 
+## Karşılaşılan zorluklar ve çözümler
+
+| Zorluk | Çözüm |
+|---|---|
+| **Beş kişinin aynı dosyalara dokunması.** Herkes yeni sayfasını ve uç noktasını `main.py`'ye ve `App.jsx`'e eklemek zorunda kalsaydı her PR çakışırdı. | Router'lar ve sayfalar otomatik ekleniyor (bkz. [Mimari](#mimari)); her dosyanın bir sahibi var, ortak dosyalar ayrı PR ile ve 4. kişinin onayıyla değişiyor (`.github/CODEOWNERS`). |
+| **Modele yeni sütun eklenince ekip üyelerinin veritabanının bozulması.** SQLAlchemy'nin `create_all`'ı yeni tablo oluşturur ama var olan tabloya sütun eklemez. | Backend açılırken `add_missing_columns` (`backend/app/database.py`) eksik ve boş olabilen sütunları ekliyor; kimsenin veritabanını silmesi gerekmiyor. |
+| **Hatırlatıcı saatlerinin kayması.** SQLite saat dilimi saklamıyor; sunucu ve tarayıcı farklı saat dilimindeyse saat yanlış görünüyordu. | Tüm zamanlar UTC saklanıyor, API'den `Z` işaretiyle gönderiliyor, ekranda yerel saatle gösteriliyor ([docs/veri-modeli.md](docs/veri-modeli.md#tarih-ve-saatler)). |
+| **Türkçe aramada büyük/küçük harf.** Python'un `lower()`'ı "I"yı "i"ye çeviriyor, "ı"ya değil; "IŞIK" araması "ışık"ı bulamıyordu. | Arama, metni `casefold()` sonrasında i/ı farkını kaldırarak karşılaştırıyor; "IŞIK", "ışık" ve "Işık" aynı sonucu veriyor. |
+| **Tuvalde notların dışarı taşması.** Sürüklenen notlar tuvalin dışına çıkıyor, tuval kaydırılamıyordu. | Kartlar görünür alanla sınırlandı, kenara yaklaşınca tuval kendiliğinden kayıyor, boş yerden tutup sürükleyerek tuval kaydırılıyor. |
+| **İlk SonarCloud analizinde Quality Gate'in kalması.** SonarCloud CI dosyasında 4 güvenlik açığı buldu: paketler hash'siz kuruluyordu, dış eylem etiketle sabitlenmişti, npm kurulum betikleri çalışıyordu. | Backend paketleri hash'li `requirements.lock`'tan kuruluyor, SonarCloud eylemi commit SHA'sıyla sabitlendi, `npm ci --ignore-scripts` kullanılıyor. Ardından gelen YAML hatası (`:all:` içindeki iki nokta) da düzeltildi. |
+| **Kod sahibinin kendi PR'ını onaylayamaması.** 4. kişinin ortak dosyalara dokunan PR'ları, onaylayacak kod sahibi yine kendisi olduğu için birleştirilemiyordu. | Bu PR'lar bir arkadaş onayladıktan ve otomatik kontroller yeşil olduktan sonra yönetici olarak birleştiriliyor ([rehber](docs/githubkullanım.md#2-ekibin-kuralları)). |
+
+<!-- Ekip üyeleri: kendi özelliğinizde karşılaştığınız zorlukları aynı biçimde satır olarak ekleyin. -->
+
 ## Yapay Zeka Kullanımı
 
-<!-- Hangi araçları, hangi işler için ve nasıl kullandığınızı buraya yazın. -->
+Projede yapay zekâ, ürünün içinde değil **geliştirme aracı olarak** kullanıldı.
+Uygulamanın kendisinde bir dil modeli entegrasyonu yok.
+
+### Kullanılan araçlar
+
+| Araç | Kim kullandı | Ne için |
+|---|---|---|
+| Claude Code (Anthropic) | 4. kişi | Proje altyapısı ve ortak dosyalar, arşiv ve çöp kutusu, ana sayfa tuvali ve etiket desteleri, GitHub Actions ve SonarCloud kurulumu, güvenlik taraması, README ve `docs/` belgeleri |
+| <!-- araç --> | 1. kişi | <!-- ne için --> |
+| <!-- araç --> | 2. kişi | <!-- ne için --> |
+| <!-- araç --> | 3. kişi | <!-- ne için --> |
+| <!-- araç --> | 5. kişi | <!-- ne için --> |
+
+### Nasıl kullandık
+
+- **Kurallar dosyası:** Yapay zekâ araçları için [AGENTS.md](AGENTS.md) yazıldı.
+  Araca iş vermeden önce bu dosyayı okuması isteniyor; dosya sahipliğini,
+  katmanları, isimlendirmeyi ve "her fonksiyonu belgele, her fonksiyona test
+  yaz" kurallarını oradan alıyor.
+- **Küçük adımlar ve onay:** Her iş ayrı bir branch'te, tek bir özellik ya da
+  düzeltme olarak yaptırıldı. Araç commit, push ve PR'ı yalnızca istendiğinde
+  yaptı; PR'lar ancak açıkça onay verildikten sonra birleştirildi.
+- **Doğrulama:** Yapay zekânın yazdığı kod doğrudan kabul edilmedi:
+  - backend testleri (`pytest`) her PR'da çalışıyor,
+  - arayüz değişiklikleri tarayıcıda elle denendi,
+  - SonarCloud her PR'ı hata, güvenlik ve kod kalitesi açısından kontrol ediyor,
+  - her PR bir ekip arkadaşının incelemesinden geçiyor.
+- **Gizli bilgiler:** Araçlara `.env` değerleri, parolalar ve token'lar
+  verilmedi; bu değerler hiçbir zaman koda ya da sohbete yazılmadı.
+
+### Gözlemler
+
+- Yapay zekâ altyapı, belge ve test gibi kuralları belli işlerde çok hızlıydı;
+  AGENTS.md gibi açık kurallar verildiğinde ekip düzenine uydu.
+- Hatalar da yaptı. Örneğin CI dosyasına YAML'da geçersiz bir satır yazdı ve
+  iş akışı hiç çalışmadı; hata GitHub'daki sonuçtan fark edilip düzeltildi.
+  Bu yüzden her çıktının testle ve gözle kontrol edilmesi gerekti.
+- Yapay zekâ ile yazılan kod da ekibin sorumluluğunda: her üye kendi
+  özelliğinin kod akışını (sayfa → `api/` → router → servis → model)
+  açıklayabilmekten sorumludur.
+
+<!-- Ekip üyeleri: kendi kullandığınız aracı ve deneyiminizi yukarıdaki tabloya ve listelere ekleyin. -->
