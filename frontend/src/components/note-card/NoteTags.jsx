@@ -157,7 +157,8 @@ function TagPicker({ note, onToggle, onClose }) {
         value={filter}
         onChange={(event) => setFilter(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' && canCreate) handleCreate();
+          // handleCreate hataları kendisi yakalar; sonucu beklenmez.
+          if (event.key === 'Enter' && canCreate) void handleCreate();
         }}
         placeholder="Etiket adını girin"
         aria-label="Etiket ara ya da oluştur"

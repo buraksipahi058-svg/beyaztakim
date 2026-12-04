@@ -30,7 +30,8 @@ export default function ArchiveTrashActions({ note, onNoteRemove }) {
 
   function handleDeleteForever() {
     if (window.confirm('Not kalıcı olarak silinecek. Bu işlem geri alınamaz.')) {
-      runAction(() => deleteNotePermanently(note.id));
+      // runAction hataları kendisi yakalar; sonucu beklenmez.
+      void runAction(() => deleteNotePermanently(note.id));
     }
   }
 

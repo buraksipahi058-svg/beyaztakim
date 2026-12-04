@@ -24,6 +24,8 @@ export default function ChecklistItems({ note, onNoteChange }) {
     onNoteChange?.({ ...note, checklist_items: nextItems });
   }
 
+  // Hataları kendisi yakalayıp ekrana yazar; bu yüzden çağıranlar sonucu
+  // beklemez ve çağrıyı `void` ile işaretler.
   async function runAction(action) {
     setError('');
     try {
@@ -34,14 +36,14 @@ export default function ChecklistItems({ note, onNoteChange }) {
   }
 
   function handleToggle(item) {
-    runAction(async () => {
+    void runAction(async () => {
       const updated = await updateChecklistItem(item.id, { is_done: !item.is_done });
       replaceItems(items.map((current) => (current.id === item.id ? updated : current)));
     });
   }
 
   function handleDelete(item) {
-    runAction(async () => {
+    void runAction(async () => {
       await deleteChecklistItem(item.id);
       replaceItems(items.filter((current) => current.id !== item.id));
     });
@@ -51,7 +53,7 @@ export default function ChecklistItems({ note, onNoteChange }) {
     event.preventDefault();
     const text = newText.trim();
     if (!text) return;
-    runAction(async () => {
+    void runAction(async () => {
       const created = await addChecklistItem(note.id, text);
       replaceItems([...items, created]);
       setNewText('');
